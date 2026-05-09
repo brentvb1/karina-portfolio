@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery — Karina</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23000'/><text x='16' y='23' font-family='serif' font-size='22' fill='%23fff' text-anchor='middle'>K</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Viaoda+Libre&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      height: 100%;
+      scrollbar-width: none;
+      overflow-y: scroll;
+    }
+
+    html::-webkit-scrollbar {
+      display: none;
+    }
+
+    body {
+      background-color: #000;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100%;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 200;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 1.5rem 3rem;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.5;
+      transition: opacity 0.2s ease;
+    }
+
+    nav a:hover,
+    nav a.active {
+      opacity: 1;
+    }
+
+    /* ── Page Header ── */
+    .page-header {
+      padding: 8rem 2rem 3.5rem;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      font-family: 'Viaoda Libre', serif;
+      font-size: clamp(3.5rem, 9vw, 7rem);
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      line-height: 1;
+    }
+
+    .page-header .subtitle {
+      font-family: 'Pinyon Script', cursive;
+      font-style: italic;
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      opacity: 0.6;
+      margin-top: 0.6rem;
+      display: block;
+    }
+
+    /* ── Masonry Grid ── */
+    .gallery-section {
+      padding: 1rem 1.5rem 6rem;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    .masonry-grid {
+      columns: 3 260px;
+      column-gap: 0.6rem;
+    }
+
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 0.6rem;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .masonry-item img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: grayscale(100%);
+      opacity: 0.8;
+      transition: transform 0.55s ease, opacity 0.3s ease;
+    }
+
+    .masonry-item:hover img {
+      transform: scale(1.04);
+      opacity: 1;
+    }
+
+    /* ── Lightbox ── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.96);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: all;
+      touch-action: none; /* stops iOS Safari treating swipes as page-scroll */
+    }
+
+    /* image wrapper — needed so clicks on image don't close lightbox */
+    .lb-img-wrap {
+      position: relative;
+      max-width: 88vw;
+      max-height: 88vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lb-img-wrap img {
+      max-width: 88vw;
+      max-height: 88vh;
+      object-fit: contain;
+      filter: grayscale(100%);
+      display: block;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    /* Close button */
+    .lb-close {
+      position: fixed;
+      top: 1.4rem;
+      right: 1.8rem;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.2s ease;
+      padding: 0.4rem;
+      line-height: 1;
+      z-index: 1001;
+    }
+
+    .lb-close:hover { opacity: 1; }
+
+    .lb-close svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    /* Arrow buttons */
+    .lb-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      opacity: 0.45;
+      transition: opacity 0.2s ease;
+      padding: 1.2rem 1rem;
+      z-index: 1001;
+      line-height: 1;
+    }
+
+    .lb-arrow:hover { opacity: 1; }
+
+    .lb-arrow svg {
+      width: 32px;
+      height: 32px;
+      display: block;
+    }
+
+    .lb-prev { left: 0.5rem; }
+    .lb-next { right: 0.5rem; }
+
+    /* Counter */
+    .lb-counter {
+      position: fixed;
+      bottom: 1.6rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      opacity: 0.35;
+      white-space: nowrap;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.35;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 680px) {
+      nav {
+        justify-content: center;
+        padding: 1.2rem 1.5rem;
+      }
+
+      nav ul { gap: 1.6rem; }
+
+      .masonry-grid {
+        columns: 2 130px;
+        column-gap: 0.4rem;
+      }
+
+      .masonry-item { margin-bottom: 0.4rem; }
+
+      .lb-arrow svg { width: 24px; height: 24px; }
+      .lb-prev { left: 0; }
+      .lb-next { right: 0; }
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+
+    .page-header h1 {
+      animation: fadeUp 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: 0.15s;
+    }
+
+    .page-header .subtitle {
+      animation: fadeUp 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: 0.4s;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Scroll-to-top ── */
+    .scroll-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #fff;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.25s ease;
+    }
+
+    .scroll-top.visible {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(0);
+    }
+
+    .scroll-top:hover {
+      transform: translateY(-3px);
+    }
+
+    .scroll-top svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="gallery.html" class="active">Gallery</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <h1>Gallery</h1>
+    <span class="subtitle">Moments in Time</span>
+  </header>
+
+  <!-- Masonry Gallery -->
+  <main>
+    <section class="gallery-section">
+      <div class="masonry-grid" id="masonryGrid">
+
+        <div class="masonry-item"
+             data-full="https://picsum.photos/seed/wed01/1400/2100">
+          <img src="https://picsum.photos/seed/wed01/600/900"
+               alt="Wedding photo 1" loading="lazy" />
+        </div>
+
+        <div class="masonry-item"
+             data-full="https://picsum.photos/seed/wed02/1400/933">
+          <img src="https://picsum.photos/seed/wed02/600/400"
+               alt="Wedding photo 2" loading="lazy" />
+        </div>
+
+        <div class="masonry-item"
+             data-full="https://picsum.photos/seed/wed03/1400/1867">
+          <img src="https://picsum.photos/seed/wed03/600/800"
+               alt="Wedding photo 3" loading="lazy" />
+        </div>
+
+        <div class="masonry-item"
+             data-full="https://picsum.photos/seed/wed04/1400/1400">
+          <img src="https://picsum.photos/seed/wed04/600/600"
+               alt="Wedding photo 4" loading="lazy" />
+        </div>
+
+        <div class="masonry-item"
+             data-full="https://picsum.photos/seed/wed05/1400/2100">
+          <img src="https://picsum.photos/seed/wed05/600/900"
+               alt="Wedding photo 5" loading="lazy" />
+        </div>
+
+        <div class="masonry-item"
+             data-full="https://picsum.photos/seed/wed06/1400/1050">
+          <img src="https://picsum.photos/seed/wed06/600/450"
+               alt="Wedding photo 6" loading="lazy" />
+        </div>
+
+        <div class="masonry-item"
+             data-full="https://picsum.photos/seed/wed07/1400/1633">
+          <img src="https://picsum.photos/seed/wed07/600/700"
+               alt="Wedding photo 7" loading="lazy" />
+        </div>
+
+        <div class="masonry-item"
+             data-full="https://picsum.photos/seed/wed08/1400/1167">
+          <img src="https://picsum.photos/seed/wed08/600/500"
+               alt="Wedding photo 8" loading="lazy" />
+        </div>
+
+        <div class="masonry-item"
+             data-full="https://picsum.photos/seed/wed09/1400/2100">
+          <img src="https://picsum.photos/seed/wed09/600/900"
+               alt="Wedding photo 9" loading="lazy" />
+        </div>
+
+        <div class="masonry-item"
+             data-full="https://picsum.photos/seed/wed10/1400/1400">
+          <img src="https://picsum.photos/seed/wed10/600/600"
+               alt="Wedding photo 10" loading="lazy" />
+        </div>
+
+        <div class="masonry-item"
+             data-full="https://picsum.photos/seed/wed11/1400/1867">
+          <img src="https://picsum.photos/seed/wed11/600/800"
+               alt="Wedding photo 11" loading="lazy" />
+        </div>
+
+        <div class="masonry-item"
+             data-full="https://picsum.photos/seed/wed12/1400/1050">
+          <img src="https://picsum.photos/seed/wed12/600/450"
+               alt="Wedding photo 12" loading="lazy" />
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo lightbox">
+
+    <button class="lb-close" id="lbClose" aria-label="Close lightbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+
+    <button class="lb-arrow lb-prev" id="lbPrev" aria-label="Previous photo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+
+    <div class="lb-img-wrap">
+      <img id="lbImg" src="" alt="" />
+    </div>
+
+    <button class="lb-arrow lb-next" id="lbNext" aria-label="Next photo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </button>
+
+    <div class="lb-counter" id="lbCounter"></div>
+  </div>
+
+  <button id="scrollTop" class="scroll-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"/>
+    </svg>
+  </button>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Karina &mdash; Wedding Photography</p>
+  </footer>
+
+  <script>
+    const items   = Array.from(document.querySelectorAll('.masonry-item'));
+    const lb      = document.getElementById('lightbox');
+    const lbImg   = document.getElementById('lbImg');
+    const lbCount = document.getElementById('lbCounter');
+    let current   = 0;
+    let navigating = false;
+
+    function fullSrc(i) {
+      return items[i].dataset.full;
+    }
+
+    function updateCounter() {
+      lbCount.textContent = `${current + 1} — ${items.length}`;
+    }
+
+    /* Open lightbox */
+    function openLightbox(index) {
+      current = index;
+      lbImg.style.opacity = '0';
+      lbImg.style.transform = 'scale(0.97)';
+      lbImg.src = fullSrc(current);
+      lbImg.alt = items[current].querySelector('img').alt;
+      updateCounter();
+      lb.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        lbImg.style.opacity = '1';
+        lbImg.style.transform = 'scale(1)';
+      }));
+    }
+
+    /* Close lightbox */
+    function closeLightbox() {
+      lb.classList.remove('open');
+      document.body.style.overflow = '';
+      setTimeout(() => { lbImg.src = ''; }, 380);
+    }
+
+    /* Navigate with crossfade.
+       Preloads the next image during the fade-out so the browser has it
+       in cache before we swap src — prevents the old image flashing back
+       through the fade-in on mobile while the new URL is still loading. */
+    function navigate(dir) {
+      if (navigating) return;
+      navigating = true;
+
+      const nextIndex = (current + dir + items.length) % items.length;
+      const nextSrc   = fullSrc(nextIndex);
+
+      /* kick off the download in parallel with the fade-out */
+      const preload = new Image();
+      preload.src = nextSrc;
+
+      /* fade out — wait 250 ms so the 220 ms CSS transition fully completes */
+      lbImg.style.opacity   = '0';
+      lbImg.style.transform = 'scale(0.97)';
+
+      setTimeout(() => {
+        current   = nextIndex;
+        lbImg.alt = items[current].querySelector('img').alt;
+        updateCounter();
+
+        function reveal() {
+          /* src is now cached, so the swap renders the new image immediately */
+          lbImg.src = nextSrc;
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            lbImg.style.opacity   = '1';
+            lbImg.style.transform = 'scale(1)';
+            setTimeout(() => { navigating = false; }, 300);
+          }));
+        }
+
+        if (preload.complete) {
+          reveal();
+        } else {
+          /* wait for the image; 1 s fallback for slow connections */
+          const timer = setTimeout(reveal, 1000);
+          preload.onload = preload.onerror = () => { clearTimeout(timer); reveal(); };
+        }
+      }, 250);
+    }
+
+    /* Click thumbnails */
+    items.forEach((item, i) => {
+      item.addEventListener('click', () => openLightbox(i));
+    });
+
+    /* Controls */
+    document.getElementById('lbClose').addEventListener('click', closeLightbox);
+    document.getElementById('lbPrev').addEventListener('click', () => navigate(-1));
+    document.getElementById('lbNext').addEventListener('click', () => navigate(1));
+
+    /* Click backdrop to close — suppressed after a swipe to avoid
+       the synthetic click event that follows touchend on mobile */
+    let swipeHandled = false;
+    lb.addEventListener('click', (e) => {
+      if (swipeHandled) { swipeHandled = false; return; }
+      if (e.target === lb) closeLightbox();
+    });
+
+    /* Keyboard */
+    document.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape')      closeLightbox();
+      if (e.key === 'ArrowLeft')   navigate(-1);
+      if (e.key === 'ArrowRight')  navigate(1);
+    });
+
+    /* Touch swipe support */
+    let touchStartX = 0;
+    lb.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+      swipeHandled = false;
+    }, { passive: true });
+    lb.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 50) {
+        swipeHandled = true;
+        navigate(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    /* scroll-to-top */
+    (function () {
+      var btn = document.getElementById('scrollTop');
+      window.addEventListener('scroll', function () {
+        btn.classList.toggle('visible', window.scrollY > 400);
+      }, { passive: true });
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+
+    /* scroll reveal — masonry items get a gentle column stagger */
+    (function () {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            e.target.classList.add('in-view');
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.masonry-item').forEach(function (el, i) {
+        el.classList.add('reveal');
+        el.style.transitionDelay = (i % 3) * 80 + 'ms';
+        io.observe(el);
+      });
+    })();
+  </script>
+
+</body>
+</html>
